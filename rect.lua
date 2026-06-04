@@ -32,6 +32,13 @@ function Rect:getSize()
     return self.right - self.left + 1, self.bottom - self.top + 1
 end
 
+--- @return number centerX
+--- @return number centerY
+function Rect:getCenter()
+    return (self.left + self.right) / 2, (self.top + self.bottom) / 2
+end
+
+--- @return Rect
 function Rect:round()
     return Rect.new {
         left = mathf.round(self.left),
@@ -41,21 +48,30 @@ function Rect:round()
     }
 end
 
+--- @param x number
+--- @param y number
+--- @return boolean
+function Rect:contains(x, y)
+    return self.left <= x and x <= self.right and self.top <= y and y <= self.bottom
+end
+
 --- @param leftWidth number
 --- @return Rect left
---- @return Rect right
+--- @return Rect? right
 function Rect:splitLeft(leftWidth)
     local w, _ = self:getSize()
-    if leftWidth <= 0 or leftWidth >= w then error("Invalid split size " .. leftWidth .. " vs. rect width " .. w, 0) end
+    if leftWidth <= 0 then error("Invalid split size " .. leftWidth .. " vs. rect width " .. w, 0) end
+    if leftWidth >= w then return Rect.new { self }, nil end
     return Rect.new { self, right = self.left + leftWidth - 1 }, Rect.new { self, left = self.left + leftWidth }
 end
 
 --- @param topWidth number
 --- @return Rect top
---- @return Rect bottom
+--- @return Rect? bottom
 function Rect:splitTop(topWidth)
     local _, h = self:getSize()
-    if topWidth <= 0 or topWidth >= h then error("Invalid split size " .. topWidth .. " vs. rect height " .. h, 0) end
+    if topWidth <= 0 then error("Invalid split size " .. topWidth .. " vs. rect height " .. h, 0) end
+    if topWidth >= h then return Rect.new { self }, nil end
     return Rect.new { self, bottom = self.top + topWidth - 1 }, Rect.new { self, top = self.top + topWidth }
 end
 
